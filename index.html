@@ -141,10 +141,11 @@ function bits(t,dt){const f=1-cl((cam.s/fitS-1.6)/1.6);if(!f)return;for(const b 
 function near(x,y,r,f){for(let a=(x-r-60)/50|0;a<=(x+r+60)/50;a++)for(let b=(y-r)/50|0;b<=(y+r+10)/50;b++){const q=grid[a+','+b];if(q)for(const i of q)f(words[i])}}
 function glow(x,y,r,a,t,intro,p){const[sx,sy]=w2s(x,y),s=cam.s,Rr=r*s,c=RGB[p];
  let d=g.createRadialGradient(sx,sy,0,sx,sy,Rr*1.15);const k=intro?.96:.4;d.addColorStop(0,`rgba(7,7,23,${k*a})`);d.addColorStop(.7,`rgba(7,7,23,${k*a*.8})`);d.addColorStop(1,'rgba(7,7,23,0)');g.fillStyle=d;g.fillRect(0,0,W,H);
- if(!intro){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.42*a;g.beginPath();g.arc(sx,sy,Rr,0,7);g.clip();const[ox,oy]=w2s(0,0);g.drawImage(photo,ox,oy,PW*s,PH*s);g.restore()}
+ if(!intro){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.42*a;g.beginPath();g.arc(sx,sy,Rr,0,7);g.clip();pic(photo);g.restore()}
  near(x,y,r,w=>{const q=Math.hypot((w.x+w.w/2-x)*(intro?.55:1),w.y-w.fs*.3-y)/r;if(q>1)return;const f=(1-q)*a;if(w===hero&&intro)return;const lift=intro?0:f*w.fs*.8*(.55+.45*Math.sin(t*2+w.ph)),[px,py]=w2s(w.x,w.y-lift);if(px>W||px+w.w*s<0||py<0||py-w.fs*s>H)return;
   const e=RGB[w.p];g.font='700 '+w.fs*s+'px '+F;g.fillStyle=`rgba(${e},${Math.min(1,f*(intro?.75:1.15))})`;g.fillText(w.t,px,py)});
- if(intro){const[px,py]=w2s(hero.x,hero.y);g.save();g.font='700 '+hero.fs*s+'px '+F;g.fillStyle=`rgba(255,236,206,${a})`;g.shadowColor='#ffb45e';g.shadowBlur=34;g.fillText(hero.t,px,py);g.restore()}
+ if(intro){const m=heroC().s,fs=hero.fs*m,pad=50;if(!heroPic||heroPic.m!==m){const c=document.createElement('canvas');c.width=(hero.w*m+pad*2)*D;c.height=(fs*1.5+pad*2)*D;const q=c.getContext('2d');q.scale(D,D);q.font='700 '+fs+'px '+F;q.fillStyle='#ffecce';q.shadowColor='#ffb45e';q.shadowBlur=34*D;q.fillText(hero.t,pad,pad+fs*1.05);heroPic={c,m}}
+  const z=s/m,[px,py]=w2s(hero.x,hero.y);g.save();g.globalAlpha=a;g.drawImage(heroPic.c,px-pad*z,py-(pad+fs*1.05)*z,heroPic.c.width/D*z,heroPic.c.height/D*z);g.restore()}
 }
 function rope(u,t){if(u<=0)return;const b=Math.max(2.2,3.6*cam.s);g.save();g.lineJoin=g.lineCap='round';
  for(const T of[thR,thL]){const f=u*(T.length-1),n=f|0,P=T.slice(0,n+1);if(n<T.length-1)P.push([lerp(T[n][0],T[n+1][0],f-n),lerp(T[n][1],T[n+1][1],f-n)]);
@@ -155,13 +156,16 @@ function rope(u,t){if(u<=0)return;const b=Math.max(2.2,3.6*cam.s);g.save();g.lin
  g.restore();
  // rakhi flower where the two heads meet
  const m=TH.p[TH.m],o=ease(cl((u-.9)/.1));if(o>0){const[a,c]=w2s(...m),z=30*cam.s/fitS*fitS*o+6*o;g.save();g.translate(a,c);g.rotate(t*.25);g.shadowColor='#ff8a5e';g.shadowBlur=18;for(const[n,rr,w,cc]of[[10,.72,.3,'#e8483f'],[8,.45,.24,'#ffc27a']]){g.fillStyle=cc;for(let i=0;i<n;i++){g.save();g.rotate(i/n*6.283);g.beginPath();g.ellipse(rr*z,0,z*.36,z*w*.8,0,0,7);g.fill();g.restore()}}g.shadowBlur=0;g.fillStyle='#fff6df';g.beginPath();g.arc(0,0,z*.26,0,7);g.fill();g.restore()}}
+// draw only the part of the picture that is on screen (big zooms stay light)
+function pic(im){const[a,b]=s2w(0,0),[c,d]=s2w(W,H),x0=Math.max(0,a),y0=Math.max(0,b),x1=Math.min(PW,c),y1=Math.min(PH,d);if(x1<=x0||y1<=y0)return;const kx=(im.naturalWidth||im.width)/PW,ky=(im.naturalHeight||im.height)/PH,[X,Y]=w2s(x0,y0);g.drawImage(im,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky,X,Y,(x1-x0)*cam.s,(y1-y0)*cam.s)}
+let heroPic=null;
 function draw(t,dt){g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingQuality='high';g.fillStyle='#000';g.fillRect(0,0,W,H);g.textBaseline='alphabetic';
  const s=cam.s,[ox,oy]=w2s(0,0),pw=PW*s,ph=PH*s;
  if(s*D>RS*(small?1.6:1.15)){g.save();const x0=Math.max(0,ox),y0=Math.max(0,oy),x1=Math.min(W,ox+pw),y1=Math.min(H,oy+ph);g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';const[a,b]=s2w(0,0),[c,d]=s2w(W,H);let lf=0;
   for(let q=(b/50|0)-1;q<=d/50+1;q++)for(let p=(a/50|0)-2;p<=c/50+2;p++){const l=grid[p+','+q];if(l)for(const i of l){const w=words[i];if(w.x>c||w.x+w.w<a||w.y<b||w.y-w.fs>d)continue;if(w.fs!==lf)g.font='700 '+(lf=w.fs)*s+'px '+F;const[X,Y]=w2s(w.x,w.y);g.fillText(w.t,X,Y)}}
-  g.globalCompositeOperation='multiply';g.drawImage(photo,ox,oy,pw,ph);g.restore()}
- else g.drawImage(raster,ox,oy,pw,ph);
- g.save();g.globalCompositeOperation='lighter';g.globalAlpha=lerp(.72,.4,cl((s/fitS-1)/2));g.drawImage(photo,ox,oy,pw,ph);g.globalAlpha=1;g.fillStyle='#070717';g.fillRect(0,0,W,H);g.restore();
+  g.globalCompositeOperation='multiply';pic(photo);g.restore()}
+ else pic(raster);
+ g.save();g.globalCompositeOperation='lighter';g.globalAlpha=lerp(.72,.4,cl((s/fitS-1)/2));pic(photo);g.globalAlpha=1;g.fillStyle='#070717';g.fillRect(0,0,W,H);g.restore();
  g.save();g.globalCompositeOperation='lighter';sky(t);g.restore();
  bits(t,dt);
  const h=cl((s/fitS-5)/12);if(h&&story)glow(hero.x+hero.w/2,hero.y-hero.fs*.3,hero.w*2.4,h,t,true,1);
@@ -182,7 +186,7 @@ cv.onpointermove=e=>{hov=[e.clientX,e.clientY];const o=pts.get(e.pointerId);if(!
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(e.pointerType!=='mouse')hov=null};cv.onpointerleave=()=>hov=null;
 cv.addEventListener('wheel',e=>{e.preventDefault();if(story)mode(false);zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 function step(t,dt){if(story){if(!paused)ts=(ts+dt)%TOTAL;cam=camAt(ts)}draw(t,dt);const c=story?CAPS.find(c=>ts>=c[0]&&ts<c[1]):null,e=$('cap');if(c&&e.dataset.k!==c[2])e.innerHTML=e.dataset.k=c[2];e.style.opacity=c?1:0;let on=-1;if(story)M.forEach((m,i)=>{if(ts>=m[1]-.8)on=i});[...$('bar').querySelectorAll('[data-t]')].forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('done',i<on)})}
-function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(n/1000,dt);requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.25,(n-last)/1000);last=n;step(n/1000,dt);requestAnimationFrame(loop)}
 // ---- song: official YouTube player ----
 let yt=null,ready=false,opened=false;
 // own song file: normal player first; if a viewer blocks that, decode it and play it through Web Audio
