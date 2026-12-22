@@ -51,15 +51,13 @@ button:focus-visible{outline:2px solid var(--her);outline-offset:3px}
 #cnt{position:fixed;left:18px;top:14px;z-index:3;color:var(--dim);font-size:14px;pointer-events:none;text-shadow:0 0 6px #070717,0 0 6px #070717}
 #snd{position:fixed;right:16px;top:12px;z-index:4;padding:9px 16px;font-size:15px;font-weight:700;border-radius:99px;color:#fff;background:rgba(7,7,23,.86);border:1.5px solid var(--her)}
 #snd.off{color:var(--dim);border-color:#4a4675}
-#pl{position:fixed;right:16px;bottom:16px;width:200px;height:200px;border-radius:14px;overflow:hidden;z-index:4;background:#12122b;opacity:0;transition:opacity .8s}
-#pl.on{opacity:1}#pl iframe{width:200px;height:200px;border:0;display:block}
-#pl a{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--her)}
-#pl.err a{display:grid}#pl.err iframe,#pl.err #yt{display:none}
 #load{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px;transition:opacity .9s;cursor:pointer}
 #open{font-weight:700;font-size:clamp(52px,13vw,120px);line-height:1;color:var(--her)}
 #load p{margin:0;color:var(--dim);font-size:18px}
 #load p.t{color:#fff;font-size:20px}
-@media(max-width:760px){#pl{right:50%;margin-right:-100px;bottom:80px}
+#pk{margin-top:14px;padding:12px 20px;border-radius:99px;border:1.5px solid var(--her);color:var(--ink);font-size:17px}
+#cr{position:absolute;left:0;right:0;bottom:22px;color:var(--dim);font-size:14px;line-height:1.45;text-decoration:none}
+@media(max-width:760px){
 #bar{left:12px;right:12px;transform:none;max-width:none;bottom:12px;gap:5px;padding:5px 12px 5px 5px}
 #bar #play{padding:12px 0;width:82px;text-align:center;font-size:16px;margin-right:6px;flex:none}
 #bar [data-t]{flex:1;height:44px;padding:0;font-size:0;position:relative;background:none!important}
@@ -75,12 +73,12 @@ button:focus-visible{outline:2px solid var(--her);outline-offset:3px}
 <div id="cap" aria-live="polite"></div><div id="tip"></div>
 <div id="bar"></div>
 <div id="cnt"></div><button id="snd" type="button">♪ song on</button>
-<div id="pl"><div id="yt"></div><a href="https://www.youtube.com/watch?v=Fqg1QYrD7ZA" target="_blank" rel="noopener">Paattu inga play aagala. YouTube-la kelunga</a></div>
-<div id="load"><p>oru chinna surprise</p><button id="open" type="button">Sree Lekha</button><p class="t">Tap panni thora, sound vechuko</p></div>
+<input id="file" type="file" accept="audio/*,video/mpeg,.mp3,.mpeg,.m4a" hidden>
+<div id="load"><p>oru chinna surprise</p><button id="open" type="button">Sree Lekha</button><p class="t">Tap panni thora, sound vechuko</p><button id="pk" type="button">♪ Paattu select pannu (mp3)</button><a id="cr" href="https://www.youtube.com/watch?v=Fqg1QYrD7ZA" target="_blank" rel="noopener">Song: Magale (Baththa)<br>Sai Abhyankkar, Harini · Lyrics: Karthik Netha<br>© Think Music · YouTube</a></div>
 <script>
 (()=>{
 // ===== EDIT HERE: words, captions, song =====
-const SONG='Fqg1QYrD7ZA', AUDIO=''; // AUDIO = own file; empty = YouTube player
+const AUDIO='pick'; // the song inside the page, or 'pick' = chosen once on this phone and kept only on it
 const NICK=[["TAMIL","போண்டா மூக்கி","முட்ட கண்ணு"],["HINDI","बोंडा मूक्की","मुट्टा कन्नु"],["TELUGU","బోండా మూక్కీ","ముట్ట కన్ను"],["KANNADA","ಬೋಂಡಾ ಮೂಕ್ಕಿ","ಮುಟ್ಟ ಕಣ್ಣು"],["MALAYALAM","ബോണ്ട മൂക്കി","മുട്ട കണ്ണ്"],["BENGALI","বোন্ডা মুক্কি","মুট্টা কান্নু"],["GUJARATI","બોંડા મૂક્કી","મુટ્ટા કન્નુ"],["PUNJABI","ਬੋਂਡਾ ਮੂੱਕੀ","ਮੁੱਟਾ ਕੰਨੂ"],["ODIA","ବୋଣ୍ଡା ମୂକ୍କି","ମୁଟ୍ଟା କଣ୍ଣୁ"],["SINHALA","බෝන්ඩා මූක්කි","මුට්ට කණ්ණු"],["URDU","بونڈا موکی","مٹّا کنّو"],["ARABIC","بوندا موكي","موتا كانو"],["RUSSIAN","Бонда Муукки","Мутта Канну"],["GREEK","Μπόντα Μούκι","Μούτα Κάνου"],["JAPANESE","ボンダ・ムーッキ","ムッタ・カンヌ"],["KOREAN","본다 무키","무타 칸누"],["CHINESE","邦达穆奇","穆塔坎努"],["THAI","บอนดา มูกกี","มุตตา กันนู"],["GEORGIAN","ბონდა მუკი","მუტა კანუ"],["ARMENIAN","Բոնդա Մուկի","Մուտա Կանու"],["HEBREW","בונדה מוקי","מוטה קאנו"],["AMHARIC","ቦንዳ ሙኪ","ሙታ ካኑ"]];
 const SIB=[["ENGLISH","sister","brother"],["TAMIL","சகோதரி","சகோதரன்"],["HINDI","बहन","भाई"],["TELUGU","సోదరి","సోదరుడు"],["KANNADA","ಸಹೋದರಿ","ಸಹೋದರ"],["MALAYALAM","സഹോദരി","സഹോദരൻ"],["BENGALI","বোন","ভাই"],["GUJARATI","બહેન","ભાઈ"],["MARATHI","बहीण","भाऊ"],["PUNJABI","ਭੈਣ","ਭਰਾ"],["ODIA","ଭଉଣୀ","ଭାଇ"],["SINHALA","සහෝදරිය","සහෝදරයා"],["NEPALI","बहिनी","भाइ"],["ASSAMESE","ভনী","ভাই"],["SANSKRIT","भगिनी","भ्राता"],["URDU","بہن","بھائی"],["ARABIC","أخت","أخ"],["PERSIAN","خواهر","برادر"],["HEBREW","אחות","אח"],["TURKISH","kız kardeş","erkek kardeş"],["AZERBAIJANI","bacı","qardaş"],["RUSSIAN","сестра","брат"],["UKRAINIAN","сестра","брат"],["BELARUSIAN","сястра","брат"],["BULGARIAN","сестра","брат"],["MACEDONIAN","сестра","брат"],["SERBIAN","сестра","брат"],["CROATIAN","sestra","brat"],["BOSNIAN","sestra","brat"],["SLOVENIAN","sestra","brat"],["POLISH","siostra","brat"],["CZECH","sestra","bratr"],["SLOVAK","sestra","brat"],["HUNGARIAN","nővér","fivér"],["ROMANIAN","soră","frate"],["GREEK","αδελφή","αδελφός"],["ALBANIAN","motër","vëlla"],["SPANISH","hermana","hermano"],["PORTUGUESE","irmã","irmão"],["GALICIAN","irmá","irmán"],["CATALAN","germana","germà"],["ITALIAN","sorella","fratello"],["FRENCH","sœur","frère"],["LATIN","soror","frater"],["GERMAN","Schwester","Bruder"],["DUTCH","zus","broer"],["AFRIKAANS","suster","broer"],["LUXEMBOURGISH","Schwëster","Brudder"],["SWEDISH","syster","bror"],["NORWEGIAN","søster","bror"],["DANISH","søster","bror"],["ICELANDIC","systir","bróðir"],["FAROESE","systir","bróðir"],["FINNISH","sisko","veli"],["ESTONIAN","õde","vend"],["LATVIAN","māsa","brālis"],["LITHUANIAN","sesuo","brolis"],["IRISH","deirfiúr","deartháir"],["WELSH","chwaer","brawd"],["SCOTS GAELIC","piuthar","bràthair"],["BRETON","c'hoar","breur"],["MALTESE","oħt","ħu"],["ESPERANTO","fratino","frato"],["BASQUE","arreba","anaia"],["JAPANESE","姉妹","兄弟"],["CHINESE","姐妹","兄弟"],["KOREAN","자매","형제"],["INDONESIAN","saudari","saudara"],["FILIPINO","kapatid na babae","kapatid na lalaki"],["SWAHILI","dada","kaka"],["ZULU","udade","umfowethu"],["SOMALI","walaal gabadh","walaal wiil"],["HAUSA","'yar'uwa","ɗan'uwa"],["AMHARIC","እህት","ወንድም"],["KURDISH","xwişk","bira"],["PASHTO","خور","ورور"],["ARMENIAN","քույր","եղբայր"],["GEORGIAN","და","ძმა"],["HAITIAN CREOLE","sè","frè"],["FRISIAN","sus","broer"],["YIDDISH","שוועסטער","ברודער"],["HAWAIIAN","kaikuahine","kaikunāne"],["MAORI","tuahine","tungāne"]];
 const LANGS=new Set([...NICK,...SIB].map(a=>a[0])).size;
@@ -187,25 +185,35 @@ cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(e.point
 cv.addEventListener('wheel',e=>{e.preventDefault();if(story)mode(false);zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
 function step(t,dt){if(story){if(!paused)ts=(ts+dt)%TOTAL;cam=camAt(ts)}draw(t,dt);const c=story?CAPS.find(c=>ts>=c[0]&&ts<c[1]):null,e=$('cap');if(c&&e.dataset.k!==c[2])e.innerHTML=e.dataset.k=c[2];e.style.opacity=c?1:0;let on=-1;if(story)M.forEach((m,i)=>{if(ts>=m[1]-.8)on=i});[...$('bar').querySelectorAll('[data-t]')].forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('done',i<on)})}
 function loop(n){const dt=Math.min(.25,(n-last)/1000);last=n;step(n/1000,dt);requestAnimationFrame(loop)}
-// ---- song: official YouTube player ----
-let yt=null,ready=false,opened=false;
+let opened=false;
 // own song file: normal player first; if a viewer blocks that, decode it and play it through Web Audio
 const song={el:null,ac:null,on:false,how:'',bytes:null,
- ui(){const b=$('snd');b.textContent=this.on?'♪ song on':'♪ song off';b.classList.toggle('off',!this.on)},
- load(){const s=atob(AUDIO.split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);this.bytes=u;this.el=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})));this.el.loop=true;this.el.volume=1},
- async play(){this.on=true;this.ui();const A=window.AudioContext||window.webkitAudioContext;if(!this.ac&&A){this.ac=new A;this.ac.resume()}
+ ui(){const b=$('snd');b.textContent=!this.el?'♪ select song':this.on?'♪ song on':'♪ song off';b.classList.toggle('off',!this.on)},
+ load(){const s=atob(AUDIO.split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);this.set(u)},
+ set(u){if(this.el){this.el.pause();URL.revokeObjectURL(this.el.src)}this.how='';this.bytes=u;this.el=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})));this.el.loop=true;this.el.volume=1},
+ async play(){if(!this.el)return;this.on=true;this.ui();const A=window.AudioContext||window.webkitAudioContext;if(!this.ac&&A){this.ac=new A;this.ac.resume()}
   if(this.how==='web'){await this.ac.resume();return}
   try{await this.el.play();this.how='el'}catch(e){try{await this.ac.resume();const b=await this.ac.decodeAudioData(this.bytes.buffer.slice(0)),n=this.ac.createBufferSource();n.buffer=b;n.loop=true;n.connect(this.ac.destination);n.start();this.how='web';if(!this.on)this.ac.suspend()}catch(x){this.on=false;this.ui()}}},
  stop(){this.on=false;this.ui();if(this.how==='web')this.ac.suspend();else this.el.pause()}};
-if(AUDIO){song.load();$('pl').remove();$('snd').onclick=()=>song.on?song.stop():song.play()}else{$('snd').onclick=()=>{if(!ready)return;song.on?yt.pauseVideo():yt.playVideo()};song.ui()}window.__song=song;let back=false;document.addEventListener('visibilitychange',()=>{if(!AUDIO)return;if(document.hidden){back=song.on;if(back)song.stop()}else if(back)song.play()});const fail=()=>{$('pl').classList.add('err');$('snd').remove()};
-window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{width:200,height:200,videoId:SONG,playerVars:{playsinline:1,rel:0,loop:1,playlist:SONG},events:{onReady:()=>{ready=true;if(opened)yt.playVideo()},onStateChange:e=>{song.on=e.data===1||e.data===3;song.ui()},onError:fail}})};
-if(!AUDIO){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s)}
+$('snd').onclick=()=>!song.el?$('file').click():song.on?song.stop():song.play();
+// the chosen song is saved in this browser only; it is never uploaded anywhere
+const db=f=>new Promise((ok,no)=>{const q=indexedDB.open('sister-song',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>no(q.error);q.onsuccess=()=>{const x=q.result.transaction('s','readwrite'),v=f(x.objectStore('s'));x.oncomplete=()=>{ok(v.result);q.result.close()};x.onerror=()=>no(x.error)}});
+const pk=s=>{const e=$('pk');if(e)e.textContent=s};
+if(AUDIO!=='pick'){song.load();$('pk').remove()}
+else{song.ui();db(s=>s.get('song')).then(b=>{if(b&&!song.el){song.set(new Uint8Array(b));song.ui();pk('Paattu ready ✓')}}).catch(()=>{});
+ $('pk').onclick=e=>{e.stopPropagation();$('file').click()};
+ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;pk('Konjam iru...');const b=await f.arrayBuffer(),a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})));
+  const ok=await new Promise(r=>{a.onloadedmetadata=()=>r(true);a.onerror=()=>r(false);setTimeout(()=>r(false),8000);a.load()});URL.revokeObjectURL(a.src);$('file').value='';
+  if(!ok){pk('Indha file play aagala. Vera mp3 select pannu');return}
+  song.set(new Uint8Array(b));song.ui();pk('Paattu ready ✓');if(opened)song.play();
+  try{await db(s=>s.put(b,'song'));navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){pk('Paattu ready ✓ (save aagala)')}}}
+window.__song=song;let back=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){back=song.on;if(back)song.stop()}else if(back)song.play()});
 window.__lv={go(t,n=1){ts=t;paused=true;story=true;for(let i=0;i<n;i++)step(9+i/30,1/30)},explore(x,y){mode(false);hov=[x,y];for(let i=0;i<30;i++)step(9+i/30,1/30)}};
 (async()=>{size();const[p,m]=await Promise.all([img('photo.jpg'),img('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAAC4CAAAAABS9vjzAAAFXElEQVR4AdXBi0ErOxJAwdNZKaATVgd0w1obG7CZX0ujgbdVwf+JYBJ5SK4RnCfvkgsE58i6ZLLgFNmUTBWcIHuSmYJxciCZJxgnB5J5gmFyKJkmGCUFySzBIClJJgkGSU0yRzBGqpIpgiFSlkwRDJG6ZIZghHRIZggGSJdkgqCf9EkmCLpJp2SCoJd0S84LOkm/5LygjwxIzgv6yIDkvKCHDEle/OOp0SOok0HJ0z9+aFQFHWRMcvePNY2aoIOMSeAfmxoFQZ0MSv6xp3EsqJNRcqBxJCiTUXKocSAoknFS0NgV1Mg4qWnsCErkBClqbAsK5Aypa2wJjskpUtfYEhySc6RDY0NwQM6SDo0NwT45S7o01gW75DTp0lgX7JHzpE9jVbBDzpNOjVXBNplAejXWBJtkBunVWBNskSmkW2NFsEGmkH6NFcE6mUP6NVYEq2QSGdBYCtbILDKgsRSskFlkRGMpWJJpZERjKViQaWRIYyn4SeaRIY2l4AeZSIY0loJ3MpGMaSwFb2QmGdNYCl7JVDKmsRS8kKlkUGMp+CZzyaDGUvBFJpNBjaXgSWaTQY0VwZPMJoMaK4InmUwGNdYETzKZDGqsCZ5kLhnUWBU8yFwyqrEq+CBzyajGuuBGZpNRjXUByGwyrLEuAJlMhjU2BMhsMqyxIZDpZFRjSyDTyaDGpkCmk0GNTYFMJ2Ma2wKZToY0dgQynQxp7AiZT4Y0doTMJ0MaO0LmkyGNHSHzyZDGjpD5ZEhjR8gFZERjRyDzyYDGnkAuIP0aewK5gnRr7AnkCtKtsSeQS0inxq5ALiGdGrsCuYR0auwK5BLSp7EvkGtIl8a+QK4hnRp7AuQS0iWBZFuAXEJ6JB+SLQFyCemQfErWBSBXkLrkRbImALmClCU/JAsByBWkKllIfgpu5ApSk6xIfghALiE1yarkTQByCalJNiQvghu5gBQlW5JvwY1cQIqSbcmn4Ebmk6pkR/IU3Mh8UpXsSR6CG5lOypJdyYfgRqaTsmRfchfcyWRSlhxI7oI7mUvqkiPJTXAnM0mP5FACwZ3MI32SQwkEH2QS6ZQcSyD4IDNIv+RYAsEHOU8GJAUJBA9ykoxIKhIIHuQUGZKUJBA8yAkyJilJboIHGSaDkpLkLniSMTIqqUnugicZIqOSmuRD8CQDZFxSkjwEn6SXjEtqkqfgk/SRE5Ka5FPwSXrICUmVNB6CL1ImJyR1Ao274IsUyRlJnXxoQPBNKuSMpIN8agTf5JicknSQby34JkfknKRO3gQvZJeclJTJD8EL2SEnJXXyU/BCdsg5SZksBa9km5ySVMma4JXskBOSIlkXvJFtMi6pkS3BG9kho5Ia2RS8kR0yKCmRHcE72SEjkhLZFbyRPTIgqZADwQs5IN2SAjkUvJAD0ispkGPBC6mSiqRCKoJvMkC2JBVSE3yTOQSSEqkKXsjvkrrghfwm6RG8kF8kXYIX8mukU/BNfo90Cr7Ir5IuwRf5XdIj+CS/TToET/L7pC54kj8gZcGT/AWpCh7kb0hR8CB/RGqCD/JnpCT4IH9HKoI7+UtSENzJPCa95FhwJ5MISTc5FtzJOknK5EPSTY4FN7JBHpID8iXpJseCG1knb5IFWUi6ybHgRtbJUnInm5J+cii4kVUyJOkmhwKQdTIo6SSHAmSDDEu6yKFANsgZSQc5FLJFTkqq5FDIBjkveZBkjxwK2SAzJCB3yTY5FLJOJkl5SDbJoZB1Ml2yQY6FrJP5klVSELJKLpEsSEnIKrlG8oPUhKyRqyRvpCiQFXKZ5IVUBbJCrpN8kroAWZD/nADkJ/nPCW7knfz3/A/UVACIrxueIgAAAABJRU5ErkJggg=='),document.fonts.load('700 20px Baloo','Sree ஸ்ரீ'),document.fonts.load('500 20px Baloo','Sree ஸ்ரீ'),document.fonts.load('700 20px World',"रీಮ്িમੀଟෟہตიդחህяΜā姉")]);photo=p;
  const c=document.createElement('canvas');MW=c.width=m.width;MH=c.height=m.height;const q=c.getContext('2d');q.drawImage(m,0,0);const d=q.getImageData(0,0,MW,MH).data;mask=new Uint8Array(MW*MH).map((_,i)=>Math.round(d[i*4]/100));
  build();addEventListener('resize',size);
- const open=()=>{if(opened)return;opened=true;ts=0;mode(true);if(AUDIO)song.play();else{if(ready)yt.playVideo();$('pl').classList.add('on')}$('load').style.opacity=0;setTimeout(()=>$('load').remove(),900);last=performance.now();if(!window.__still)requestAnimationFrame(loop)};
- $('load').onclick=open;window.__ok=1})();
+ const open=()=>{if(opened)return;opened=true;ts=0;mode(true);song.play();$('load').style.opacity=0;setTimeout(()=>$('load').remove(),900);last=performance.now();if(!window.__still)requestAnimationFrame(loop)};
+ $('cr').onclick=e=>e.stopPropagation();$('load').onclick=open;window.__ok=1})();
 })();
 </script>
 </body>
